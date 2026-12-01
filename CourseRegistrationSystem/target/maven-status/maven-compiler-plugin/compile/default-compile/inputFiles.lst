@@ -1,0 +1,13 @@
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\CourseRegistrationSystem.java
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\gui\AdminDashboard.java
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\gui\LecturerDashboard.java
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\gui\LoginFrame.java
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\gui\StudentDashboard.java
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\models\Admin.java
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\models\Course.java
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\models\Lecturer.java
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\models\Section.java
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\models\Student.java
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\models\User.java
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\services\SystemManager.java
+D:\pl2 project\CourseRegistrationSystem\src\main\java\com\mycompany\courseregistrationsystem\storage\FileManager.java

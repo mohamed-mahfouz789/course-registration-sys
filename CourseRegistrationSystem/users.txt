@@ -1,0 +1,5 @@
+ADMIN|A01|System Admin|admin@helwan.edu.eg|1234
+LECTURER|L01|Dr. Ahmed Hassan|ahmed@helwan.edu.eg|1234
+LECTURER|L02|Dr. Mona Ali|mona@helwan.edu.eg|1234
+STUDENT|S01|Omar Mahmoud|omar@helwan.edu.eg|1234
+STUDENT|S02|Sara Khaled|sara@helwan.edu.eg|1234

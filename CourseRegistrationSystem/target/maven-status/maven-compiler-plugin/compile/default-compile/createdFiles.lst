@@ -1,0 +1,13 @@
+com\mycompany\courseregistrationsystem\models\Admin.class
+com\mycompany\courseregistrationsystem\models\Course.class
+com\mycompany\courseregistrationsystem\gui\StudentDashboard.class
+com\mycompany\courseregistrationsystem\models\Section.class
+com\mycompany\courseregistrationsystem\gui\AdminDashboard.class
+com\mycompany\courseregistrationsystem\services\SystemManager.class
+com\mycompany\courseregistrationsystem\models\User.class
+com\mycompany\courseregistrationsystem\gui\LoginFrame.class
+com\mycompany\courseregistrationsystem\models\Lecturer.class
+com\mycompany\courseregistrationsystem\models\Student.class
+com\mycompany\courseregistrationsystem\storage\FileManager.class
+com\mycompany\courseregistrationsystem\gui\LecturerDashboard.class
+com\mycompany\courseregistrationsystem\CourseRegistrationSystem.class
