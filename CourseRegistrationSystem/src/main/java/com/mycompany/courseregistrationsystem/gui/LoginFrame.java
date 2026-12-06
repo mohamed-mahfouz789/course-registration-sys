@@ -44,16 +44,20 @@ public class LoginFrame extends JFrame {
     private void handleLogin() {
         String id = idField.getText();
         String pass = new String(passField.getPassword());
-        User user = SystemManager.getInstance().login(id, pass);
+        User user = SystemManager.login(id, pass);
+
         if (user == null) {
             JOptionPane.showMessageDialog(this, "Invalid ID or Password!", "Login Failed", JOptionPane.ERROR_MESSAGE);
             return;
         }
+
         dispose();
-        switch (user.getRole()) {
-            case "ADMIN" -> new AdminDashboard().setVisible(true);
-            case "STUDENT" -> new StudentDashboard().setVisible(true);
-            case "LECTURER" -> new LecturerDashboard().setVisible(true);
+        if (user.getRole().equals("ADMIN")) {
+            new AdminDashboard().setVisible(true);
+        } else if (user.getRole().equals("STUDENT")) {
+            new StudentDashboard().setVisible(true);
+        } else if (user.getRole().equals("LECTURER")) {
+            new LecturerDashboard().setVisible(true);
         }
     }
 }

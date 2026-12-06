@@ -2,7 +2,7 @@ package com.mycompany.courseregistrationsystem.storage;
 
 import com.mycompany.courseregistrationsystem.models.*;
 import java.io.*;
-import java.util.*;
+import java.util.ArrayList;
 
 public class FileManager {
     private static final String USERS_FILE = "users.txt";
@@ -10,7 +10,8 @@ public class FileManager {
     private static final String SECTIONS_FILE = "sections.txt";
     private static final String ENROLLMENTS_FILE = "enrollments.txt";
 
-    public void initDefaultDataIfEmpty(List<User> users, List<Course> courses, List<Section> sections) {
+    // Create sample data if files do not exist yet
+    public static void initDefaultData(ArrayList<User> users, ArrayList<Course> courses, ArrayList<Section> sections) {
         File f = new File(USERS_FILE);
         if (!f.exists()) {
             users.add(new Admin("A01", "System Admin", "admin@helwan.edu.eg", "1234"));
@@ -36,81 +37,112 @@ public class FileManager {
         }
     }
 
-    public void saveAll(List<User> users, List<Course> courses, List<Section> sections) {
-        try (PrintWriter pw = new PrintWriter(new FileWriter(USERS_FILE))) {
-            for (User u : users) pw.println(u.toFileString());
-        } catch (IOException e) { e.printStackTrace(); }
+    // Save all lists to text files
+    public static void saveAll(ArrayList<User> users, ArrayList<Course> courses, ArrayList<Section> sections) {
+        try {
+            PrintWriter pwUsers = new PrintWriter(new FileWriter(USERS_FILE));
+            for (int i = 0; i < users.size(); i++) {
+                pwUsers.println(users.get(i).toFileString());
+            }
+            pwUsers.close();
 
-        try (PrintWriter pw = new PrintWriter(new FileWriter(COURSES_FILE))) {
-            for (Course c : courses) pw.println(c.toFileString());
-        } catch (IOException e) { e.printStackTrace(); }
+            PrintWriter pwCourses = new PrintWriter(new FileWriter(COURSES_FILE));
+            for (int i = 0; i < courses.size(); i++) {
+                pwCourses.println(courses.get(i).toFileString());
+            }
+            pwCourses.close();
 
-        try (PrintWriter pw = new PrintWriter(new FileWriter(SECTIONS_FILE))) {
-            for (Section s : sections) pw.println(s.toFileString());
-        } catch (IOException e) { e.printStackTrace(); }
-
-        try (PrintWriter pw = new PrintWriter(new FileWriter(ENROLLMENTS_FILE))) {
-            for (Section s : sections) {
-                for (String sid : s.getEnrolledStudentIds()) {
-                    pw.println(sid + "|" + s.getSectionId());
+            PrintWriter pwSections = new PrintWriter(new FileWriter(SECTIONS_FILE));
+            PrintWriter pwEnroll = new PrintWriter(new FileWriter(ENROLLMENTS_FILE));
+            for (int i = 0; i < sections.size(); i++) {
+                Section s = sections.get(i);
+                pwSections.println(s.toFileString());
+                for (int j = 0; j < s.getEnrolledStudentIds().size(); j++) {
+                    pwEnroll.println(s.getEnrolledStudentIds().get(j) + "|" + s.getSectionId());
                 }
             }
-        } catch (IOException e) { e.printStackTrace(); }
+            pwSections.close();
+            pwEnroll.close();
+        } catch (IOException e) {
+            System.out.println("Error saving files: " + e.getMessage());
+        }
     }
 
-    public void loadAll(List<User> users, List<Course> courses, List<Section> sections) {
-        users.clear(); courses.clear(); sections.clear();
+    // Load all data from text files into ArrayLists
+    public static void loadAll(ArrayList<User> users, ArrayList<Course> courses, ArrayList<Section> sections) {
+        users.clear();
+        courses.clear();
+        sections.clear();
+
         File uf = new File(USERS_FILE);
         if (!uf.exists()) {
-            initDefaultDataIfEmpty(users, courses, sections);
+            initDefaultData(users, courses, sections);
             return;
         }
-        try (BufferedReader br = new BufferedReader(new FileReader(USERS_FILE))) {
+
+        try {
+            // 1. Read Users
+            BufferedReader brUsers = new BufferedReader(new FileReader(USERS_FILE));
             String line;
-            while ((line = br.readLine()) != null) {
-                String[] p = line.split("\\|");
-                if (p.length == 5) {
-                    switch (p[0]) {
-                        case "ADMIN" -> users.add(new Admin(p[1], p[2], p[3], p[4]));
-                        case "STUDENT" -> users.add(new Student(p[1], p[2], p[3], p[4]));
-                        case "LECTURER" -> users.add(new Lecturer(p[1], p[2], p[3], p[4]));
+            while ((line = brUsers.readLine()) != null) {
+                String[] parts = line.split("\\|");
+                if (parts.length == 5) {
+                    String role = parts[0];
+                    if (role.equals("ADMIN")) {
+                        users.add(new Admin(parts[1], parts[2], parts[3], parts[4]));
+                    } else if (role.equals("STUDENT")) {
+                        users.add(new Student(parts[1], parts[2], parts[3], parts[4]));
+                    } else if (role.equals("LECTURER")) {
+                        users.add(new Lecturer(parts[1], parts[2], parts[3], parts[4]));
                     }
                 }
             }
-        } catch (IOException e) { e.printStackTrace(); }
+            brUsers.close();
 
-        try (BufferedReader br = new BufferedReader(new FileReader(COURSES_FILE))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] p = line.split("\\|");
-                if (p.length == 3) courses.add(new Course(p[0], p[1], Integer.parseInt(p[2])));
+            // 2. Read Courses
+            BufferedReader brCourses = new BufferedReader(new FileReader(COURSES_FILE));
+            while ((line = brCourses.readLine()) != null) {
+                String[] parts = line.split("\\|");
+                if (parts.length == 3) {
+                    courses.add(new Course(parts[0], parts[1], Integer.parseInt(parts[2])));
+                }
             }
-        } catch (IOException e) { e.printStackTrace(); }
+            brCourses.close();
 
-        Map<String, Section> secMap = new LinkedHashMap<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(SECTIONS_FILE))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] p = line.split("\\|");
-                if (p.length == 7) {
-                    Section s = new Section(p[0], p[1], p[2], p[3], Integer.parseInt(p[4]), Integer.parseInt(p[5]), Integer.parseInt(p[6]));
+            // 3. Read Sections
+            BufferedReader brSections = new BufferedReader(new FileReader(SECTIONS_FILE));
+            while ((line = brSections.readLine()) != null) {
+                String[] parts = line.split("\\|");
+                if (parts.length == 7) {
+                    Section s = new Section(
+                        parts[0], parts[1], parts[2], parts[3],
+                        Integer.parseInt(parts[4]), Integer.parseInt(parts[5]), Integer.parseInt(parts[6])
+                    );
                     sections.add(s);
-                    secMap.put(s.getSectionId(), s);
                 }
             }
-        } catch (IOException e) { e.printStackTrace(); }
+            brSections.close();
 
-        File ef = new File(ENROLLMENTS_FILE);
-        if (ef.exists()) {
-            try (BufferedReader br = new BufferedReader(new FileReader(ef))) {
-                String line;
-                while ((line = br.readLine()) != null) {
-                    String[] p = line.split("\\|");
-                    if (p.length == 2 && secMap.containsKey(p[1])) {
-                        secMap.get(p[1]).getEnrolledStudentIds().add(p[0]);
+            // 4. Read Enrollments and link them to sections
+            File ef = new File(ENROLLMENTS_FILE);
+            if (ef.exists()) {
+                BufferedReader brEnroll = new BufferedReader(new FileReader(ef));
+                while ((line = brEnroll.readLine()) != null) {
+                    String[] parts = line.split("\\|");
+                    if (parts.length == 2) {
+                        String studentId = parts[0];
+                        String sectionId = parts[1];
+                        for (int i = 0; i < sections.size(); i++) {
+                            if (sections.get(i).getSectionId().equals(sectionId)) {
+                                sections.get(i).getEnrolledStudentIds().add(studentId);
+                            }
+                        }
                     }
                 }
-            } catch (IOException e) { e.printStackTrace(); }
+                brEnroll.close();
+            }
+        } catch (IOException e) {
+            System.out.println("Error loading files: " + e.getMessage());
         }
     }
 }

@@ -1,10 +1,11 @@
 package com.mycompany.courseregistrationsystem;
 
 import com.mycompany.courseregistrationsystem.gui.LoginFrame;
-import javax.swing.SwingUtilities;
+import com.mycompany.courseregistrationsystem.services.SystemManager;
 
 public class CourseRegistrationSystem {
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
+        SystemManager.init();
+        new LoginFrame().setVisible(true);
     }
 }

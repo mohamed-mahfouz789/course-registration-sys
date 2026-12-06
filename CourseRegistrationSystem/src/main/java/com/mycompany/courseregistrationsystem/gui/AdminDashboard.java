@@ -7,20 +7,20 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
 public class AdminDashboard extends JFrame {
-    private final SystemManager sm = SystemManager.getInstance();
+    
     private DefaultTableModel userModel, courseModel, sectionModel, reportModel;
 
     public AdminDashboard() {
-        setTitle("Admin Dashboard - " + sm.getCurrentUser().getName());
+        setTitle("Admin Dashboard - " + SystemManager.currentUser.getName());
         setSize(850, 550);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
         JPanel top = new JPanel(new BorderLayout());
         top.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
-        top.add(new JLabel("Logged in as Admin: " + sm.getCurrentUser().getName() + " (" + sm.getCurrentUser().getId() + ")"), BorderLayout.WEST);
+        top.add(new JLabel("Logged in as Admin: " + SystemManager.currentUser.getName() + " (" + SystemManager.currentUser.getId() + ")"), BorderLayout.WEST);
         JButton logoutBtn = new JButton("Logout");
-        logoutBtn.addActionListener(e -> { sm.logout(); dispose(); new LoginFrame().setVisible(true); });
+        logoutBtn.addActionListener(e -> { SystemManager.logout(); dispose(); new LoginFrame().setVisible(true); });
         top.add(logoutBtn, BorderLayout.EAST);
         add(top, BorderLayout.NORTH);
 
@@ -61,19 +61,19 @@ public class AdminDashboard extends JFrame {
             User u = roleBox.getSelectedItem().equals("STUDENT")
                     ? new Student(idF.getText().trim(), nameF.getText().trim(), emailF.getText().trim(), passF.getText().trim())
                     : new Lecturer(idF.getText().trim(), nameF.getText().trim(), emailF.getText().trim(), passF.getText().trim());
-            if (sm.addUser(u)) refreshAllTables();
+            if (SystemManager.addUser(u)) refreshAllTables();
             else JOptionPane.showMessageDialog(this, "User ID already exists!");
         });
 
         updateBtn.addActionListener(e -> {
             int row = table.getSelectedRow();
             if (row >= 0) {
-                User u = sm.findUserById(userModel.getValueAt(row, 1).toString());
+                User u = SystemManager.findUserById(userModel.getValueAt(row, 1).toString());
                 if (u != null) {
                     if (!nameF.getText().isBlank()) u.setName(nameF.getText().trim());
                     if (!emailF.getText().isBlank()) u.setEmail(emailF.getText().trim());
                     if (!passF.getText().isBlank()) u.setPassword(passF.getText().trim());
-                    sm.save(); refreshAllTables();
+                    SystemManager.save(); refreshAllTables();
                 }
             }
         });
@@ -81,7 +81,7 @@ public class AdminDashboard extends JFrame {
         delBtn.addActionListener(e -> {
             int row = table.getSelectedRow();
             if (row >= 0) {
-                sm.deleteUser(userModel.getValueAt(row, 1).toString());
+                SystemManager.deleteUser(userModel.getValueAt(row, 1).toString());
                 refreshAllTables();
             }
         });
@@ -89,7 +89,7 @@ public class AdminDashboard extends JFrame {
         searchBtn.addActionListener(e -> {
             String q = searchF.getText().trim().toLowerCase();
             userModel.setRowCount(0);
-            for (User u : sm.getUsers()) {
+            for (User u : SystemManager.users) {
                 if (u.getId().toLowerCase().contains(q) || u.getName().toLowerCase().contains(q)) {
                     userModel.addRow(new Object[]{u.getRole(), u.getId(), u.getName(), u.getEmail()});
                 }
@@ -120,7 +120,7 @@ public class AdminDashboard extends JFrame {
         addBtn.addActionListener(e -> {
             try {
                 Course c = new Course(codeF.getText().trim(), titleF.getText().trim(), Integer.parseInt(creditsF.getText().trim()));
-                if (sm.addCourse(c)) refreshAllTables();
+                if (SystemManager.addCourse(c)) refreshAllTables();
                 else JOptionPane.showMessageDialog(this, "Course Code already exists!");
             } catch (Exception ex) { JOptionPane.showMessageDialog(this, "Invalid input!"); }
         });
@@ -128,24 +128,24 @@ public class AdminDashboard extends JFrame {
         updateBtn.addActionListener(e -> {
             int row = table.getSelectedRow();
             if (row >= 0) {
-                Course c = sm.findCourseByCode(courseModel.getValueAt(row, 0).toString());
+                Course c = SystemManager.findCourseByCode(courseModel.getValueAt(row, 0).toString());
                 if (c != null) {
                     if (!titleF.getText().isBlank()) c.setTitle(titleF.getText().trim());
                     if (!creditsF.getText().isBlank()) c.setCreditHours(Integer.parseInt(creditsF.getText().trim()));
-                    sm.save(); refreshAllTables();
+                    SystemManager.save(); refreshAllTables();
                 }
             }
         });
 
         delBtn.addActionListener(e -> {
             int row = table.getSelectedRow();
-            if (row >= 0) { sm.deleteCourse(courseModel.getValueAt(row, 0).toString()); refreshAllTables(); }
+            if (row >= 0) { SystemManager.deleteCourse(courseModel.getValueAt(row, 0).toString()); refreshAllTables(); }
         });
 
         searchBtn.addActionListener(e -> {
             String q = searchF.getText().trim().toLowerCase();
             courseModel.setRowCount(0);
-            for (Course c : sm.getCourses()) {
+            for (Course c : SystemManager.courses) {
                 if (c.getCourseCode().toLowerCase().contains(q) || c.getTitle().toLowerCase().contains(q)) {
                     courseModel.addRow(new Object[]{c.getCourseCode(), c.getTitle(), c.getCreditHours()});
                 }
@@ -180,14 +180,14 @@ public class AdminDashboard extends JFrame {
                 Section s = new Section(secIdF.getText().trim(), cCodeF.getText().trim(), lecIdF.getText().trim(),
                         dayBox.getSelectedItem().toString(), Integer.parseInt(startF.getText().trim()),
                         Integer.parseInt(endF.getText().trim()), Integer.parseInt(capF.getText().trim()));
-                if (sm.addSection(s)) refreshAllTables();
+                if (SystemManager.addSection(s)) refreshAllTables();
                 else JOptionPane.showMessageDialog(this, "Check Section ID, Course Code, or Lecturer ID!");
             } catch (Exception ex) { JOptionPane.showMessageDialog(this, "Invalid section fields!"); }
         });
 
         delBtn.addActionListener(e -> {
             int row = table.getSelectedRow();
-            if (row >= 0) { sm.deleteSection(sectionModel.getValueAt(row, 0).toString()); refreshAllTables(); }
+            if (row >= 0) { SystemManager.deleteSection(sectionModel.getValueAt(row, 0).toString()); refreshAllTables(); }
         });
         return p;
     }
@@ -206,7 +206,7 @@ public class AdminDashboard extends JFrame {
     private JPanel createProfilePanel() {
         JPanel p = new JPanel(new GridLayout(5, 2, 10, 10));
         p.setBorder(BorderFactory.createEmptyBorder(30, 150, 150, 150));
-        User u = sm.getCurrentUser();
+        User u = SystemManager.currentUser;
         JTextField idF = new JTextField(u.getId()); idF.setEditable(false);
         JTextField nameF = new JTextField(u.getName());
         JTextField emailF = new JTextField(u.getEmail());
@@ -220,7 +220,7 @@ public class AdminDashboard extends JFrame {
         p.add(new JLabel("")); p.add(saveBtn);
 
         saveBtn.addActionListener(e -> {
-            sm.updatePersonalInfo(u, nameF.getText().trim(), emailF.getText().trim(), passF.getText().trim());
+            SystemManager.updatePersonalInfo(u, nameF.getText().trim(), emailF.getText().trim(), passF.getText().trim());
             JOptionPane.showMessageDialog(this, "Profile updated!");
         });
         return p;
@@ -228,16 +228,16 @@ public class AdminDashboard extends JFrame {
 
     private void refreshAllTables() {
         userModel.setRowCount(0);
-        for (User u : sm.getUsers()) userModel.addRow(new Object[]{u.getRole(), u.getId(), u.getName(), u.getEmail()});
+        for (User u : SystemManager.users) userModel.addRow(new Object[]{u.getRole(), u.getId(), u.getName(), u.getEmail()});
 
         courseModel.setRowCount(0);
-        for (Course c : sm.getCourses()) courseModel.addRow(new Object[]{c.getCourseCode(), c.getTitle(), c.getCreditHours()});
+        for (Course c : SystemManager.courses) courseModel.addRow(new Object[]{c.getCourseCode(), c.getTitle(), c.getCreditHours()});
 
         sectionModel.setRowCount(0);
         reportModel.setRowCount(0);
-        for (Section s : sm.getSections()) {
+        for (Section s : SystemManager.sections) {
             sectionModel.addRow(new Object[]{s.getSectionId(), s.getCourseCode(), s.getLecturerId(), s.getScheduleText(), s.getMaxCapacity(), s.getEnrolledStudentIds().size()});
-            User lec = sm.findUserById(s.getLecturerId());
+            User lec = SystemManager.findUserById(s.getLecturerId());
             String lecName = lec != null ? lec.getName() : s.getLecturerId();
             reportModel.addRow(new Object[]{s.getSectionId(), s.getCourseCode(), lecName, s.getEnrolledStudentIds().size(), s.getMaxCapacity(), s.getAvailableSeats(), String.join(", ", s.getEnrolledStudentIds())});
         }

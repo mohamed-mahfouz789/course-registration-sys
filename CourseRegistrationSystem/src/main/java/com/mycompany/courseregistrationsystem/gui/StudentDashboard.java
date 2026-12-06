@@ -7,20 +7,20 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
 public class StudentDashboard extends JFrame {
-    private final SystemManager sm = SystemManager.getInstance();
+    
     private DefaultTableModel availModel, myModel;
 
     public StudentDashboard() {
-        setTitle("Student Dashboard - " + sm.getCurrentUser().getName());
+        setTitle("Student Dashboard - " + SystemManager.currentUser.getName());
         setSize(800, 500);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
         JPanel top = new JPanel(new BorderLayout());
         top.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
-        top.add(new JLabel("Welcome Student: " + sm.getCurrentUser().getName() + " (" + sm.getCurrentUser().getId() + ")"), BorderLayout.WEST);
+        top.add(new JLabel("Welcome Student: " + SystemManager.currentUser.getName() + " (" + SystemManager.currentUser.getId() + ")"), BorderLayout.WEST);
         JButton logoutBtn = new JButton("Logout");
-        logoutBtn.addActionListener(e -> { sm.logout(); dispose(); new LoginFrame().setVisible(true); });
+        logoutBtn.addActionListener(e -> { SystemManager.logout(); dispose(); new LoginFrame().setVisible(true); });
         top.add(logoutBtn, BorderLayout.EAST);
         add(top, BorderLayout.NORTH);
 
@@ -43,7 +43,7 @@ public class StudentDashboard extends JFrame {
             int row = table.getSelectedRow();
             if (row < 0) { JOptionPane.showMessageDialog(this, "Select a section first!"); return; }
             String secId = availModel.getValueAt(row, 0).toString();
-            String result = sm.registerStudentInSection(sm.getCurrentUser().getId(), secId);
+            String result = SystemManager.registerStudentInSection(SystemManager.currentUser.getId(), secId);
             if (result.equals("SUCCESS")) {
                 JOptionPane.showMessageDialog(this, "Registered successfully in " + secId + "!");
                 refreshTables();
@@ -66,7 +66,7 @@ public class StudentDashboard extends JFrame {
             int row = table.getSelectedRow();
             if (row < 0) return;
             String secId = myModel.getValueAt(row, 0).toString();
-            if (sm.withdrawStudentFromSection(sm.getCurrentUser().getId(), secId)) {
+            if (SystemManager.withdrawStudentFromSection(SystemManager.currentUser.getId(), secId)) {
                 JOptionPane.showMessageDialog(this, "Withdrawn from " + secId);
                 refreshTables();
             }
@@ -78,7 +78,7 @@ public class StudentDashboard extends JFrame {
     private JPanel createProfilePanel() {
         JPanel p = new JPanel(new GridLayout(5, 2, 10, 10));
         p.setBorder(BorderFactory.createEmptyBorder(30, 150, 150, 150));
-        User u = sm.getCurrentUser();
+        User u = SystemManager.currentUser;
         JTextField idF = new JTextField(u.getId()); idF.setEditable(false);
         JTextField nameF = new JTextField(u.getName());
         JTextField emailF = new JTextField(u.getEmail());
@@ -92,7 +92,7 @@ public class StudentDashboard extends JFrame {
         p.add(new JLabel("")); p.add(saveBtn);
 
         saveBtn.addActionListener(e -> {
-            sm.updatePersonalInfo(u, nameF.getText().trim(), emailF.getText().trim(), passF.getText().trim());
+            SystemManager.updatePersonalInfo(u, nameF.getText().trim(), emailF.getText().trim(), passF.getText().trim());
             JOptionPane.showMessageDialog(this, "Personal info updated!");
         });
         return p;
@@ -101,10 +101,10 @@ public class StudentDashboard extends JFrame {
     private void refreshTables() {
         availModel.setRowCount(0);
         myModel.setRowCount(0);
-        String sid = sm.getCurrentUser().getId();
-        for (Section s : sm.getSections()) {
-            Course c = sm.findCourseByCode(s.getCourseCode());
-            User lec = sm.findUserById(s.getLecturerId());
+        String sid = SystemManager.currentUser.getId();
+        for (Section s : SystemManager.sections) {
+            Course c = SystemManager.findCourseByCode(s.getCourseCode());
+            User lec = SystemManager.findUserById(s.getLecturerId());
             String title = c != null ? c.getTitle() : "";
             int credits = c != null ? c.getCreditHours() : 0;
             String lecName = lec != null ? lec.getName() : s.getLecturerId();

@@ -7,19 +7,19 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
 public class LecturerDashboard extends JFrame {
-    private final SystemManager sm = SystemManager.getInstance();
+    
 
     public LecturerDashboard() {
-        setTitle("Lecturer Dashboard - " + sm.getCurrentUser().getName());
+        setTitle("Lecturer Dashboard - " + SystemManager.currentUser.getName());
         setSize(750, 480);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
         JPanel top = new JPanel(new BorderLayout());
         top.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
-        top.add(new JLabel("Welcome Lecturer: " + sm.getCurrentUser().getName() + " (" + sm.getCurrentUser().getId() + ")"), BorderLayout.WEST);
+        top.add(new JLabel("Welcome Lecturer: " + SystemManager.currentUser.getName() + " (" + SystemManager.currentUser.getId() + ")"), BorderLayout.WEST);
         JButton logoutBtn = new JButton("Logout");
-        logoutBtn.addActionListener(e -> { sm.logout(); dispose(); new LoginFrame().setVisible(true); });
+        logoutBtn.addActionListener(e -> { SystemManager.logout(); dispose(); new LoginFrame().setVisible(true); });
         top.add(logoutBtn, BorderLayout.EAST);
         add(top, BorderLayout.NORTH);
 
@@ -37,9 +37,9 @@ public class LecturerDashboard extends JFrame {
         DefaultTableModel stuModel = new DefaultTableModel(new String[]{"Student ID", "Student Name", "Email"}, 0);
         JTable stuTable = new JTable(stuModel);
 
-        for (Section s : sm.getSections()) {
-            if (s.getLecturerId().equalsIgnoreCase(sm.getCurrentUser().getId())) {
-                Course c = sm.findCourseByCode(s.getCourseCode());
+        for (Section s : SystemManager.sections) {
+            if (s.getLecturerId().equalsIgnoreCase(SystemManager.currentUser.getId())) {
+                Course c = SystemManager.findCourseByCode(s.getCourseCode());
                 secModel.addRow(new Object[]{s.getSectionId(), s.getCourseCode(), c != null ? c.getTitle() : "", s.getScheduleText(), s.getEnrolledStudentIds().size(), s.getMaxCapacity()});
             }
         }
@@ -48,10 +48,10 @@ public class LecturerDashboard extends JFrame {
             int row = secTable.getSelectedRow();
             if (row >= 0) {
                 stuModel.setRowCount(0);
-                Section s = sm.findSectionById(secModel.getValueAt(row, 0).toString());
+                Section s = SystemManager.findSectionById(secModel.getValueAt(row, 0).toString());
                 if (s != null) {
                     for (String sid : s.getEnrolledStudentIds()) {
-                        User st = sm.findUserById(sid);
+                        User st = SystemManager.findUserById(sid);
                         if (st != null) stuModel.addRow(new Object[]{st.getId(), st.getName(), st.getEmail()});
                     }
                 }
@@ -68,7 +68,7 @@ public class LecturerDashboard extends JFrame {
     private JPanel createProfilePanel() {
         JPanel p = new JPanel(new GridLayout(5, 2, 10, 10));
         p.setBorder(BorderFactory.createEmptyBorder(30, 150, 150, 150));
-        User u = sm.getCurrentUser();
+        User u = SystemManager.currentUser;
         JTextField idF = new JTextField(u.getId()); idF.setEditable(false);
         JTextField nameF = new JTextField(u.getName());
         JTextField emailF = new JTextField(u.getEmail());
@@ -82,7 +82,7 @@ public class LecturerDashboard extends JFrame {
         p.add(new JLabel("")); p.add(saveBtn);
 
         saveBtn.addActionListener(e -> {
-            sm.updatePersonalInfo(u, nameF.getText().trim(), emailF.getText().trim(), passF.getText().trim());
+            SystemManager.updatePersonalInfo(u, nameF.getText().trim(), emailF.getText().trim(), passF.getText().trim());
             JOptionPane.showMessageDialog(this, "Personal info updated!");
         });
         return p;
